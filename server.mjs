@@ -11,9 +11,11 @@ function catalog(){
 }
 if(process.argv[2]==='build'){
  const selected=process.argv.slice(3)
- const tracks=catalog().filter(t=>selected.includes(decodeURIComponent(t.url.slice(6))))
- if(tracks.length!==selected.length)throw Error('Check music filenames')
- if(fs.existsSync('dist/music')&&fs.readdirSync('dist/music').some(x=>!selected.includes(x))){
+ const all=catalog()
+ const tracks=selected.length?all.filter(t=>selected.includes(decodeURIComponent(t.url.slice(6)))):all
+ if(selected.length&&tracks.length!==selected.length)throw Error('Check music filenames')
+ const keep=new Set(tracks.map(t=>decodeURIComponent(t.url.slice(6))))
+ if(fs.existsSync('dist/music')&&fs.readdirSync('dist/music').some(x=>!keep.has(x))){
    throw Error('Previous dist/music contains unselected tracks. Move the old dist folder before rebuilding.')
  }
  fs.mkdirSync('dist',{recursive:true})
