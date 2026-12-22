@@ -1,0 +1,9 @@
+music/*
+!music/.gitkeep
+node_modules/
+dist/
+.test*
+
+
+sample/
+DearMoon-deploy.zip

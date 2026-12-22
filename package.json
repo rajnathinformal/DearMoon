@@ -1,0 +1,1 @@
+{"name":"dearmoon","private":true,"scripts":{"start":"node server.mjs","build":"node server.mjs build"}}

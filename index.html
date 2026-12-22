@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000"><meta name="referrer" content="no-referrer">
+<title>DearMoon</title>
+<script>if(location.hash)document.documentElement.classList.add('has-hash')</script>
+<link rel="stylesheet" href="style.css?v=2">
+<script type="module" src="app.js?v=2"></script></head>
+<body>
+<canvas id="silk" hidden aria-hidden="true"></canvas>
+<canvas id="sky" aria-hidden="true"></canvas>
+<header><button id="sound" aria-label="Play music" aria-pressed="false"></button></header>
+<main id="home">
+<div class="actions"><button class="primary" id="create"><i data-icon="stars"></i>Upload</button>
+<button class="outline" id="example"><i data-icon="play"></i>Watch sample</button></div>
+<small><i data-icon="lock"></i>Your video stays on your device</small>
+</main>
+<main id="gift" hidden><div class="actions"><button class="primary" id="allow-sound"><i data-icon="on"></i>Turn on sound</button><button class="outline" id="gift-back" hidden>← Back</button></div></main>
+<section id="show" hidden><button class="outline" id="exit">Back</button><button id="expand" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/></svg></button><div id="letter"><h2 id="recipient"></h2><p id="message"></p><div id="signed"></div></div>
+<div class="actions" id="finish" hidden><button class="outline" id="replay">Replay</button><button class="primary" id="next"></button></div><progress id="time" max="30"></progress></section>
+<dialog id="modal" aria-labelledby="heading">
+<button id="close" aria-label="Close">×</button>
+<div id="step"></div><h2 id="heading"></h2>
+
+<section id="photo" hidden>
+<input type="file" id="file" accept="video/*,image/*" hidden>
+<button id="pick"><i data-icon="photo"></i>Choose a video<span>Choose any photo or clip</span></button>
+<div id="editor" hidden>
+<div class="row"><span id="dimensions"></span><button id="rotate">↻ Rotate</button><button id="replace">Change clip</button></div>
+<div class="frames"><canvas id="crop" aria-label="Full video frame"></canvas><canvas id="dots" aria-label="Light pattern preview"></canvas></div>
+<div id="trim" hidden><div class="controls"><label><span>Start</span><input id="offset" type="range" min="0" step=".05" value="0"></label><label><span>Length</span><input id="length" type="range" min="1" max="30" step="any"></label></div><div class="row"><output id="range"></output><button id="watch">▷ Play clip</button></div></div>
+<div class="controls"><label><span>Contrast</span><input type="range" id="contrast" min=".4" max="2" step=".05"></label><label><span>Speed <output id="speed-value">0.5×</output></span><input type="range" id="speed" min=".25" max="1" step=".05" value="0.5"></label></div>
+
+<button class="primary" id="use">Choose music →</button></div>
+<p class="hint">The full frame is visible to anyone with the link. The original audio stays private.</p></section>
+<section id="details" hidden>
+<div id="tracklist"></div>
+<p class="hint">Your song plays for up to 30 seconds.</p>
+<div class="row"><button id="back">← Clip</button><button class="primary" id="to-note">Add a note →</button></div></section><section id="note-step" hidden><label>Your note<textarea id="note" maxlength="150" rows="3" placeholder="In every lifetime, I'd still choose you.">In every lifetime, I'd still choose you.</textarea></label>
+
+<div class="row"><button id="back-music">← Music</button><button id="preview">▷ Preview</button></div>
+<button class="primary" id="generate">Generate link</button></section>
+<section id="ready" hidden><p>Anyone with this link can see the monochrome frames and your note. Share it privately. Playback expires after 48 hours.</p>
+<input id="link" aria-label="Share link" readonly><p class="hint" id="local"></p><button class="primary" id="copy">Copy link</button>
+<div class="row"><button id="edit">← Edit</button><button id="open">View ↗</button><button id="share">Share</button></div></section>
+<section id="invalid" hidden><p>This link seems incomplete. Ask the sender to copy the full link again.</p></section>
+<p role="alert" id="error"></p>
+</dialog>
+<div id="toast" role="status"></div><audio id="audio" preload="auto"></audio>
+</body></html>
+
