@@ -68,7 +68,7 @@ function audioLimit(id=select.value){
  return Number.isFinite(d)&&d>5?Math.min(30,d):30
 }
 function clipFps(duration=Number($('length').value)||0){
- return ascii?(duration>15?8:10):8
+ return duration>18?6:duration>9?8:10
 }
 function syncTrimLimits(){
  if(!video)return
@@ -201,7 +201,8 @@ function orient(){
 }
 $('rotate').onclick=()=>{turns=(turns+1)%4;orient()}
 function grid(){
- const scale=Math.min(1,(ascii?192:144)/Math.max(img.width,img.height))
+ const maxEdge=video?(ascii?128:108):(ascii?192:144)
+ const scale=Math.min(1,maxEdge/Math.max(img.width,img.height))
  return {width:Math.max(1,Math.round(crop.width*scale)),height:Math.max(1,Math.round(crop.height*scale))}
 }
 function render(reset=false,sampling=false){
@@ -213,7 +214,7 @@ function render(reset=false,sampling=false){
  c.rotate(turns*Math.PI/2)
  c.drawImage(video||img,-img.width/2,-img.height/2,img.width,img.height)
  c.restore()
- if(tiny.width!==width){tiny.width=width;tiny.height=height}
+ if(tiny.width!==width||tiny.height!==height){tiny.width=width;tiny.height=height}
  tc.imageSmoothingQuality='high';tc.drawImage(crop,0,0,width,height)
  const rgba=tc.getImageData(0,0,width,height).data
  const gray=Float32Array.from({length:width*height},(_,i)=>.299*rgba[i*4]+.587*rgba[i*4+1]+.114*rgba[i*4+2])
@@ -323,18 +324,35 @@ async function decode(hash){
 }
 const local=['localhost','127.0.0.1'].includes(location.hostname)
 $('generate').onclick=async()=>{
+ const btn=$('generate')
+ btn.disabled=true;btn.textContent='Creating link…'
  try{
   await loaded
   await probeDuration(tracks.find(t=>t.id===select.value))
   const {pixels,...meta}=draft()
-  const url=new URL('./',location.href).href+encodePortrait(pixels,meta)
+  const hash=encodePortrait(pixels,meta)
+  let url=new URL('./',location.href).href+hash
+  let notice=''
+  if(!local){
+   try{
+    const res=await fetch('/api/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hash})})
+    if(res.ok){
+     const data=await res.json()
+     if(data?.id)url=new URL('./?s='+encodeURIComponent(data.id),location.href).href
+    }else if(res.status===503){
+     notice='Short-link storage is not connected on Vercel yet, so the full link is shown.'
+    }
+   }catch{}
+  }
   $('link').value=url;$('share').hidden=local||!navigator.share
   $('local').textContent=[
    local?'Local preview only. This link works on this computer while the server runs.':'',
+   notice,
    url.length>1950?'This link has '+url.length.toLocaleString()+' characters. Some apps cut long links short. Check that the full link arrives.':''
-  ].join(' ')
+  ].filter(Boolean).join(' ')
   panel('ready')
  }catch{$('error').textContent='Please use a recent browser to generate your link.'}
+ finally{btn.disabled=false;btn.textContent='Generate link'}
 }
 $('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText($('link').value);$('copy').textContent='Copied ✓';setTimeout(()=>$('copy').textContent='Copy link',2400)}
@@ -468,15 +486,26 @@ $('example').onclick=async()=>{
 }
 $('preview').onclick=()=>start(draft(),'preview')
 addEventListener('hashchange',()=>location.reload())
-if(location.hash){
+const shortId=new URLSearchParams(location.search).get('s')
+if(shortId||location.hash){
  $('home').hidden=$('sound').hidden=true;scene('gift')
  try{
-  const data=await decode(location.hash)
+  let rawHash=location.hash
+  if(shortId){
+   if(!/^[A-Za-z0-9_-]{6,32}$/.test(shortId))throw Error()
+   const res=await fetch('/api/share?id='+encodeURIComponent(shortId))
+   if(res.status===404||res.status===410)throw Error('expired')
+   if(!res.ok)throw Error()
+   const payload=await res.json()
+   if(typeof payload?.hash!=='string')throw Error()
+   rawHash=payload.hash
+  }
+  const data=await decode(rawHash)
   await loaded
   start(data,'gift')
  }catch(error){
   document.documentElement.classList.remove('has-hash')
-  if(error.message==='expired')$('invalid').textContent='This link expired after 48 hours.'
+  if(error.message==='expired')$('invalid').textContent='This link has expired or could not be found.'
   scene('home');$('home').hidden=$('sound').hidden=false;panel('invalid')
  }
 }
@@ -509,10 +538,19 @@ const urlSafe=s=>s.replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
 function unpack(s){return atob(s.replaceAll('-','+').replaceAll('_','/'))}
 function encodePortrait(pixels,meta){
  const sheet=portraitSheet(pixels,meta)
- const header=urlSafe(btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(meta)))))
- let data=sheet.toDataURL('image/webp',.52)
- if(!data.startsWith('data:image/webp'))data=sheet.toDataURL('image/jpeg',.62)
- return '#v4.'+header+'.'+urlSafe(data.split(',')[1])
+ const headerBytes=new TextEncoder().encode(JSON.stringify(meta))
+ let bin='';for(let i=0;i<headerBytes.length;i++)bin+=String.fromCharCode(headerBytes[i])
+ const header=urlSafe(btoa(bin))
+ const frames=pixels.length/(meta.grid.width*meta.grid.height)
+ const qualities=frames>1?[.44,.34,.24]:[.52]
+ let encoded=''
+ for(const q of qualities){
+  let data=sheet.toDataURL('image/webp',q)
+  if(!data.startsWith('data:image/webp'))data=sheet.toDataURL('image/jpeg',Math.min(.62,q+.12))
+  encoded=urlSafe(data.split(',')[1])
+  if(encoded.length<=900000)break
+ }
+ return '#v4.'+header+'.'+encoded
 }
 async function decodePortrait(hash){
  if(hash.length>4000000)throw Error()
@@ -528,7 +566,7 @@ async function decodePortrait(hash){
    const {width,height,sourceWidth,sourceHeight,fps,cols=1,frames:metaFrames}=grid
    const rows=bitmap.height/height,frames=metaFrames??rows
    if(![width,height,sourceWidth,sourceHeight,frames,cols,rows].every(n=>Number.isInteger(n)&&n>0)||
-    cols*width!==bitmap.width||frames>cols*rows||width>192||height>192||frames>400||![8,10].includes(fps)||
+    cols*width!==bitmap.width||frames>cols*rows||width>192||height>192||frames>400||![6,8,10].includes(fps)||
     sourceWidth>32768||sourceHeight>32768)throw Error()
    const sheet=document.createElement('canvas')
    sheet.width=bitmap.width;sheet.height=bitmap.height
