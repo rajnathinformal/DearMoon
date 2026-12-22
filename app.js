@@ -296,7 +296,7 @@ function draft(){
  }
  const frames=out.length/stride
  const cols=frames*g.height>4096?Math.max(1,Math.ceil(Math.sqrt(frames*g.height/g.width))):1
- return {expires:Date.now()+172800000,ascii,speed:Number($("speed").value),portrait:true,grid:{...g,sourceWidth:crop.width,sourceHeight:crop.height,fps,...(cols>1?{cols,frames}:{})},song:select.value,name:'',note:$('note').value.trim(),from:'',pixels:out}
+ return {expires:Date.now()+86400000,ascii,speed:Number($("speed").value),portrait:true,grid:{...g,sourceWidth:crop.width,sourceHeight:crop.height,fps,...(cols>1?{cols,frames}:{})},song:select.value,name:'',note:$('note').value.trim(),from:'',pixels:out}
 }
 // Existing v1–v3 links retain the framing saved by their creator.
 async function decode(hash){
@@ -401,14 +401,14 @@ function launch(data,source,withSound){
    $('finish').hidden=source==='gift'
    document.body.classList.remove('idle')
   }
-  if(data.expires&&Date.now()>=data.expires){leave();panel('invalid');$('invalid').textContent='This link expired after 48 hours.';return}
+  if(data.expires&&Date.now()>=data.expires){leave();panel('invalid');$('invalid').textContent='This link expired after 24 hours.';return}
   if(t<duration-.04)frame=requestAnimationFrame(tick)
   else {stop();$('sound').hidden=true}
  }
  tick(then)
 }
 function start(data,source){
- if(data.expires&&Date.now()>=data.expires){panel('invalid');$('invalid').textContent='This link expired after 48 hours.';return}
+ if(data.expires&&Date.now()>=data.expires){panel('invalid');$('invalid').textContent='This link expired after 24 hours.';return}
  const run=++showRun
  current=data;origin=source
  cancelAnimationFrame(frame)

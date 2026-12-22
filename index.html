@@ -5,7 +5,7 @@
 <title>DearMoon</title>
 <script>if(location.hash||new URLSearchParams(location.search).get('s'))document.documentElement.classList.add('has-hash')</script>
 <link rel="stylesheet" href="style.css?v=2">
-<script type="module" src="app.js?v=2"></script></head>
+<script type="module" src="app.js?v=3"></script></head>
 <body>
 <canvas id="silk" hidden aria-hidden="true"></canvas>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -40,7 +40,7 @@
 
 <div class="row"><button id="back-music">← Music</button><button id="preview">▷ Preview</button></div>
 <button class="primary" id="generate">Generate link</button></section>
-<section id="ready" hidden><p>Anyone with this link can see the monochrome frames and your note. Share it privately. Playback expires after 48 hours.</p>
+<section id="ready" hidden><p>Anyone with this link can see the monochrome frames and your note. Share it privately. Playback expires after 24 hours.</p>
 <input id="link" aria-label="Share link" readonly><p class="hint" id="local"></p><button class="primary" id="copy">Copy link</button>
 <div class="row"><button id="edit">← Edit</button><button id="open">View ↗</button><button id="share">Share</button></div></section>
 <section id="invalid" hidden><p>This link seems incomplete. Ask the sender to copy the full link again.</p></section>

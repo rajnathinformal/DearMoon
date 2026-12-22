@@ -4,7 +4,7 @@ The dist folder is the prepared static site. It includes the sample video and ei
 
 Generate share links from the public domain after publishing. Local preview links only work on this computer.
 
-New links expire in the browser after 48 hours. This is not enforced deletion. The URL contains the frames and can be recovered. See EXPIRY.md for details.
+New links expire after 24 hours (both in the browser and in the Redis database for short links). See EXPIRY.md for details.
 
 Confirm permission to publicly distribute the music and sample video before publishing. The deployment bundle contains these files.
 

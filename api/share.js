@@ -1,6 +1,6 @@
 const crypto = require('node:crypto');
 
-const TTL_SECONDS = 172800; // 48 hours
+const TTL_SECONDS = 86400; // 24 hours (1 day)
 const MAX_HASH_LENGTH = 3_000_000;
 const ID_RE = /^[A-Za-z0-9_-]{6,32}$/;
 const HASH_RE = /^#v4\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
@@ -114,7 +114,7 @@ async function readJsonBody(req) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
-/** Store and resolve short DearMoon links in Redis with a 48h TTL. */
+/** Store and resolve short DearMoon links in Redis with a 24h (1-day) TTL. */
 module.exports = async function handler(req, res) {
   const config = getRedisConfig();
   if (!config) {
